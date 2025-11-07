@@ -1,0 +1,6 @@
+python -m venv myenv //this is use to create virtual env
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+myenv\Scripts\activate //this is use to activate env
+pip install flask youtube-transcript-api transformers torch flask_cors //install packages  in your venv
+python app.py //run your app

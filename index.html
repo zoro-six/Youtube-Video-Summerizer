@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>YouTube Video Summarizer</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+<div class="container">
+  <h1>YouTube Video Summarizer</h1>
+
+  <input type="text" id="youtubeUrl" placeholder="Enter YouTube URL">
+  <button id="summarizeBtn">Summarize Video</button>
+
+  <div id="loading" style="display:none;">⏳ Please wait, summarizing...</div>
+
+  <div id="result" style="display:none;">
+    <h2>Introduction</h2>
+    <p id="intro"></p>
+
+    <h2>Key Points</h2>
+    <ul id="keypoints"></ul>
+  </div>
+
+  <div id="error" style="display:none; color: red;"></div>
+</div>
+
+<script>
+  $(document).ready(function(){
+    $('#summarizeBtn').click(function(){
+      var url = $('#youtubeUrl').val().trim();
+      if(url === '') {
+        alert("Please enter a YouTube URL!");
+        return;
+      }
+
+      $('#loading').show();
+      $('#result').hide();
+      $('#error').hide();
+
+      $.ajax({
+        url: "http://127.0.0.1:5000/summarize",
+        method: "POST",
+        contentType: "application/json",
+        data: JSON.stringify({ url: url }),
+        success: function(response) {
+          $('#loading').hide();
+          $('#intro').text(response.introduction);
+          $('#keypoints').empty();
+          response.key_points.forEach(function(point){
+            $('#keypoints').append('<li>' + point + '</li>');
+          });
+          $('#result').show();
+        },
+        error: function(xhr) {
+          $('#loading').hide();
+          $('#error').text("Error: " + (xhr.responseJSON ? xhr.responseJSON.error : "Something went wrong")).show();
+        }
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
